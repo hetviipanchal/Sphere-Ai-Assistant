@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Sphere JARVIS Action Bridge",
+  "version": "1.0.0",
+  "description": "Automates play video and add-to-cart actions for Sphere voice assistant",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+      "js": ["content-sphere.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "exclude_matches": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+      "js": ["content-overlay.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["content-youtube.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.amazon.in/*", "*://*.amazon.com/*"],
+      "js": ["content-amazon.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.flipkart.com/*"],
+      "js": ["content-flipkart.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
