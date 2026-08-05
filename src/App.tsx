@@ -4,7 +4,6 @@ import SphereOrb from './components/SphereOrb';
 import CommandLog from './components/CommandLog';
 import AssistantFloat from './components/AssistantFloat';
 import VideoOverlay from './components/VideoOverlay';
-import RedirectModal from './components/RedirectModal';
 import { playChime } from './utils/audio';
 import { buildActionUrl, dispatchActionToExtension, extractYouTubeVideoId } from './utils/actionBridge';
 import { 
@@ -31,7 +30,6 @@ export default function App() {
   const [iframeRestrictionWarning, setIframeRestrictionWarning] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
   const [cornerPosition, setCornerPosition] = useState<CornerPosition>('bottom-right');
-  const [pendingRedirectUrl, setPendingRedirectUrl] = useState<string | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [sessionContext, setSessionContext] = useState<SessionContext>({
     currentSite: '',
@@ -342,7 +340,7 @@ export default function App() {
 
     // Always ensure the interactive Site Gateway Popup Modal appears if the tab couldn't auto-open
     if (!openedSuccessfully) {
-      setPendingRedirectUrl(url);
+      console.warn('Could not auto-open tab for URL:', url);
     }
   };
 
@@ -529,7 +527,7 @@ export default function App() {
 
   return (
     <div className="win2k-shell relative min-h-screen w-full flex flex-col font-sans select-none overflow-x-hidden text-black">
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_top_left,_#d8e5fc_0%,_#9db6e5_35%,_#8aa1cf_70%,_#6a81b6_100%)]" />
+      <div className="fixed inset-0 bg-[radial-gradient(circle_at_top_left,#d8e5fc_0%,#9db6e5_35%,#8aa1cf_70%,#6a81b6_100%)]" />
 
       {/* Windows 2000 app window */}
       <div className="win2k-window relative z-20 w-full max-w-7xl mx-auto mt-8 border border-slate-500 shadow-[4px_4px_0_rgba(0,0,0,0.18)]">
@@ -551,7 +549,7 @@ export default function App() {
         <div className="px-4 py-4">
         <div className="flex items-center gap-3">
           {/* Logo sphere */}
-          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 to-purple-400 p-[1.5px] shadow-md shadow-cyan-200/40">
+          <div className="w-10 h-10 rounded-full bg-linear-to-tr from-cyan-400 to-purple-400 p-[1.5px] shadow-md shadow-cyan-200/40">
             <div className="w-full h-full rounded-full bg-white/70 backdrop-blur-md flex items-center justify-center font-display font-black text-slate-800 tracking-tighter text-sm">
               S●
             </div>
@@ -707,7 +705,7 @@ export default function App() {
         </section>
 
         {/* Right Side: Command Terminal Log */}
-        <section className="lg:col-span-7 min-h-0 h-[600px] lg:h-auto">
+        <section className="lg:col-span-7 min-h-0 h-150 lg:h-auto">
           <CommandLog 
             messages={messages}
             onSendMessage={handleManualSendMessage}
@@ -733,15 +731,6 @@ export default function App() {
         sessionContext={sessionContext}
       />
 
-      {pendingRedirectUrl && (
-        <RedirectModal
-          url={pendingRedirectUrl}
-          onCancel={() => {
-            setPendingRedirectUrl(null);
-            setActiveUrl(pendingRedirectUrl);
-          }}
-        />
-      )}
 
       {activeVideoId && (
         <VideoOverlay

@@ -106,23 +106,6 @@ export default function CommandLog({ messages, onSendMessage, onClearLog, isThin
                     {msg.content}
 
                     {/* Render action button directly in card for beautiful visual feedback */}
-                    {msg.action && msg.action !== 'none' && msg.url && (
-                      <div className="mt-3 pt-3 border-t border-slate-200/40">
-                        <a
-                          href={msg.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => playChime('success')}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-cyan-100/80 hover:bg-cyan-200/80 border border-cyan-200 text-xs font-semibold text-cyan-800 transition"
-                        >
-                          {msg.action === 'play_video' && <Play size={13} />}
-                          {msg.action === 'add_to_cart' && <ShoppingCart size={13} />}
-                          {msg.action === 'search' && <Search size={13} />}
-                          <span>{getActionLabel(msg.action) || 'Open gateway'}</span>
-                          <ArrowUpRight size={13} />
-                        </a>
-                      </div>
-                    )}
                   </div>
                   
                   {/* Timestamp & role tag */}

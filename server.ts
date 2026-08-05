@@ -7,7 +7,8 @@ import { GoogleGenAI } from "@google/genai";
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
+const HMR_PORT = process.env.HMR_PORT ? Number(process.env.HMR_PORT) : 24678;
 
 // Use the API key provided in the system settings or environment variables.
 const API_KEY = process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY || "";

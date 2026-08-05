@@ -22,11 +22,24 @@ export function buildActionUrl(
 ): string {
   if (!url) return url;
 
+  const normalizedUrl = url.trim();
+  const addHttps = (rawUrl: string) => {
+    if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+    return `https://${rawUrl}`;
+  };
+
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(addHttps(normalizedUrl));
+
+    if (action === 'open_url') {
+      return parsed.toString();
+    }
 
     if (action === 'play_video') {
-      if (parsed.hostname.includes('youtube.com')) {
+      if (parsed.hostname.includes('youtube.com') || parsed.hostname.includes('youtu.be')) {
+        if (parsed.hostname.includes('youtu.be')) {
+          return parsed.toString();
+        }
         if (parsed.pathname === '/watch') {
           parsed.searchParams.set('autoplay', '1');
           return parsed.toString();
@@ -35,8 +48,13 @@ export function buildActionUrl(
           return `https://www.youtube.com/results?search_query=${encodeURIComponent(videoQuery)}`;
         }
       }
+
       if (parsed.hostname.includes('spotify.com') && productQuery) {
         return `https://open.spotify.com/search/${encodeURIComponent(productQuery)}`;
+      }
+
+      if (videoQuery) {
+        return `https://www.youtube.com/results?search_query=${encodeURIComponent(videoQuery)}`;
       }
     }
 
@@ -49,9 +67,9 @@ export function buildActionUrl(
       }
     }
 
-    return url;
+    return parsed.toString();
   } catch {
-    return url;
+    return addHttps(normalizedUrl);
   }
 }
 
