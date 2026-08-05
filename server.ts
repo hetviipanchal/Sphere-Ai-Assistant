@@ -100,6 +100,75 @@ app.post("/api/chat", async (req, res) => {
 
     let assistantReply = "";
 
+    // Local developer fallback when no AI API key is configured.
+    // This provides deterministic responses for testing open/search actions
+    // without contacting external AI services.
+    if (!API_KEY || API_KEY.trim() === "" || process.env.FORCE_LOCAL_FALLBACK === '1') {
+      const lower = (message || "").toLowerCase();
+
+      // Simple matchers for obvious open/search intents
+      const openMatch = lower.match(/(?:open|go to|visit)\s+(.+)/i);
+      const searchMatch = lower.match(/(?:search for|search)\s+(.+?)(?: on (youtube|google|amazon|flipkart|bing))?$/i);
+
+      if (openMatch) {
+        let target = openMatch[1].trim();
+
+        // If user said plain words like "google" or "youtube", normalize to domain
+        if (!/^https?:\/\//i.test(target)) {
+          // strip words like 'dot com' or trailing punctuation
+          target = target.replace(/\s+dot\s+com/gi, '.com').replace(/[.,!?]$/g, '');
+
+          // If contains a space still, assume it's a site name and append .com
+          if (target.indexOf(' ') !== -1 && !target.includes('.')) {
+            target = target.split(' ')[0];
+          }
+
+          if (!target.includes('.')) {
+            target = `www.${target}.com`;
+          }
+
+          target = `https://${target}`;
+        }
+
+        assistantReply = JSON.stringify({
+          speech: `Opening ${target}`,
+          action: 'open_url',
+          url: target,
+          task_label: `Opening ${new URL(target).hostname}`,
+          video_query: '',
+          product_query: '',
+          site: new URL(target).hostname.split('.').slice(-2).join('.')
+        });
+      } else if (searchMatch) {
+        const query = encodeURIComponent(searchMatch[1].trim());
+        const site = (searchMatch[2] || 'google').toLowerCase();
+        let url = `https://www.google.com/search?q=${query}`;
+        if (site.includes('youtube')) url = `https://www.youtube.com/results?search_query=${query}`;
+        if (site.includes('amazon')) url = `https://www.amazon.com/s?k=${query}`;
+        if (site.includes('flipkart')) url = `https://www.flipkart.com/search?q=${query}`;
+
+        assistantReply = JSON.stringify({
+          speech: `Searching ${site} for ${decodeURIComponent(query)}`,
+          action: 'search',
+          url,
+          task_label: `Search ${site}`,
+          video_query: site.includes('youtube') ? decodeURIComponent(query) : '',
+          product_query: site.includes('amazon') || site.includes('flipkart') ? decodeURIComponent(query) : '',
+          site,
+        });
+      }
+    }
+
+    // If the local fallback produced a reply, return it immediately (skip external AI).
+    if (assistantReply) {
+      try {
+        const parsed = JSON.parse(assistantReply);
+        return res.json(parsed);
+      } catch (e) {
+        return res.json({ speech: assistantReply, action: 'none', url: '', task_label: '' });
+      }
+    }
+
     // Function to try Groq API with given key
     const tryGroq = async (key: string) => {
       const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
